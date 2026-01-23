@@ -1,3 +1,4 @@
+// app/api/auth/[...nextauth]/route.ts
 import NextAuth from 'next-auth';
 import { authConfig } from '../../../auth.config';
 import Credentials from 'next-auth/providers/credentials';
@@ -13,7 +14,7 @@ async function getUser(email: string): Promise<User | undefined> {
   return user[0];
 }
 
-const handler = NextAuth({
+export const { handlers: { GET, POST } } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -34,5 +35,3 @@ const handler = NextAuth({
     }),
   ],
 });
-
-export { handler as GET, handler as POST };
