@@ -1,9 +1,5 @@
 'use server';
 
-// ✅ Minimal fix: import signIn from next-auth/react
-import { signIn } from 'next-auth/react';
-import { AuthError } from 'next-auth';
-
 import { State } from './definitions';
 import { CreateInvoice, UpdateInvoice } from './schemas';
 import { revalidatePath } from 'next/cache';
@@ -11,40 +7,6 @@ import { redirect } from 'next/navigation';
 import postgres from 'postgres';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
-
-//-------------------- SIGN IN ACTION --------------------
-export async function authenticate(
-  prevState: string | undefined,
-  formData: FormData,
-) {
-  try {
-    // Extract credentials from FormData
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-
-    const result = await signIn('credentials', {
-      redirect: false, // Important: do not redirect automatically
-      email,
-      password,
-    });
-
-    if (!result || result.error) {
-      return 'Invalid credentials.';
-    }
-
-    return null; // Success
-  } catch (error) {
-    if (error instanceof AuthError) {
-      switch (error.type) {
-        case 'CredentialsSignin':
-          return 'Invalid credentials.';
-        default:
-          return 'Something went wrong.';
-      }
-    }
-    throw error;
-  }
-}
 
 // -------------------- CREATE INVOICE --------------------
 export async function createInvoice(
