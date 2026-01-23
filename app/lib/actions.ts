@@ -1,6 +1,7 @@
 'use server';
 
-import { signIn } from '@/auth';
+// ✅ Minimal fix: import signIn from next-auth/react
+import { signIn } from 'next-auth/react';
 import { AuthError } from 'next-auth';
 
 import { State } from './definitions';
@@ -17,7 +18,21 @@ export async function authenticate(
   formData: FormData,
 ) {
   try {
-    await signIn('credentials', formData);
+    // Extract credentials from FormData
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+
+    const result = await signIn('credentials', {
+      redirect: false, // Important: do not redirect automatically
+      email,
+      password,
+    });
+
+    if (!result || result.error) {
+      return 'Invalid credentials.';
+    }
+
+    return null; // Success
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {
@@ -66,7 +81,7 @@ export async function createInvoice(
   revalidatePath('/dashboard/invoices');
   redirect('/dashboard/invoices');
 
-  return { message: null }; // <-- added for TypeScript
+  return { message: null };
 }
 
 // -------------------- UPDATE INVOICE --------------------
@@ -105,7 +120,7 @@ export async function updateInvoice(
   revalidatePath('/dashboard/invoices');
   redirect('/dashboard/invoices');
 
-  return { message: null }; // <-- added for TypeScript
+  return { message: null };
 }
 
 // -------------------- DELETE INVOICE --------------------

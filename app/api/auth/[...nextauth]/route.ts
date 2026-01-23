@@ -1,6 +1,5 @@
-// app/api/auth/[...nextauth]/route.ts
+import { getAuthHandler } from '../../../lib/auth'; // 3 levels up to app/lib/auth.ts
 
-// Use Node-style import to reach the root file
-const { auth } = require('../../../../../auth');
+const handler = getAuthHandler();
 
-export { auth as GET, auth as POST };
+export { handler as GET, handler as POST };
